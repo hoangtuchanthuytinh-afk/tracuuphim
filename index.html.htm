@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineGuide - Tra Cứu Phim & Nơi Xem Hợp Pháp</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #e11d48; --muted: #94a3b8; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.5; }
+        header { background: #020617; padding: 1rem 5%; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #1e293b; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--accent); text-decoration: none; }
+        .search-box { display: flex; gap: 0.5rem; flex: 1; max-width: 450px; }
+        input { flex: 1; padding: 0.6rem 1rem; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: white; outline: none; }
+        button { padding: 0.6rem 1.2rem; border-radius: 6px; border: none; background: var(--accent); color: white; font-weight: 600; cursor: pointer; }
+        button:hover { opacity: 0.9; }
+        
+        /* Khu vực đặt mã quảng cáo kiếm tiền (AdSense / Adsterra / Banner Affiliate) */
+        .ad-slot { max-width: 1200px; margin: 1.5rem auto; padding: 1rem; background: #1e293b; border: 1px dashed #475569; text-align: center; color: var(--muted); border-radius: 8px; font-size: 0.9rem; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 1rem 5%; }
+        h2 { margin-bottom: 1.2rem; font-size: 1.3rem; border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.2rem; }
+        .card { background: var(--card); border-radius: 10px; overflow: hidden; transition: transform 0.2s; cursor: pointer; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; background: #334155; }
+        .card-info { padding: 0.8rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+        .rating { color: #fbbf24; font-weight: bold; }
+
+        /* Modal Chi tiết phim */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; overflow-y: auto; padding: 2rem 1rem; }
+        .modal-content { background: var(--card); max-width: 800px; margin: 0 auto; border-radius: 12px; overflow: hidden; position: relative; }
+        .close-btn { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.6); width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+        .modal-body { padding: 1.5rem; }
+        .providers { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.8rem; }
+        .provider-badge { display: flex; align-items: center; gap: 0.5rem; background: #0f172a; padding: 0.5rem 0.8rem; border-radius: 8px; text-decoration: none; color: white; border: 1px solid #334155; font-size: 0.85rem; }
+        .provider-badge img { width: 28px; height: 28px; border-radius: 6px; }
+        iframe { width: 100%; aspect-ratio: 16/9; border: none; border-radius: 8px; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="#" class="logo" onclick="fetchTrending()">CINEGUIDE</a>
+    <form class="search-box" onsubmit="searchMovies(event)">
+        <input type="text" id="searchInput" placeholder="Nhập tên phim cần tìm...">
+        <button type="submit">Tìm</button>
+    </form>
+</header>
+
+<!-- VỊ TRÍ ĐẶT MÃ QUẢNG CÁO KIẾM TIỀN #1 -->
+<div class="container">
+    <div class="ad-slot">
+        [Khu vực đặt Banner Quảng Cáo 728x90 - Google AdSense / Adsterra / Shopee Affiliate]
+    </div>
+</div>
+
+<div class="container">
+    <h2 id="sectionTitle">Phim Thịnh Hành Tuần Này</h2>
+    <div class="grid" id="movieGrid"></div>
+</div>
+
+<!-- Modal Chi Tiết -->
+<div class="modal" id="movieModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal()">✕</button>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    const API_KEY = '';
+    const BASE_URL =
